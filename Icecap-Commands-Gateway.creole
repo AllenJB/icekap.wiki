@@ -1,0 +1,18 @@
+= Icecap Protocol: Gateway =
+
+== Gateway Add ==
+Define a gateway for a network.
+{{{
+1;gateway add;network=ircnet;host=irc.ircnet.org
+}}}
+
+**Optional Parameters**
+ * port - The port used for connection, defaults to the protocol default. Can be a single number or a range or a list like "500-564,605"
+ * password - The connection password, if one is needed.
+ * priority - 0 is default, > 0 is lower, < 0 is higher priority.
+
+== Gateway List ==
+Lists all defined gateways.
+{{{
+1;gateway list
+}}}
