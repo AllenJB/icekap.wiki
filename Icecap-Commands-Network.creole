@@ -1,0 +1,16 @@
+= Icecap Protocol: Network =
+
+== Network Add ==
+Define a network
+{{{
+1;network add;network=ircnet;protocol=irc
+}}}
+
+** Optional Parameters **
+ * charset = The character set to use eg. iso-8859-1
+
+== Network List ==
+Get a list of the defined networks
+{{{
+1;network list
+}}}
