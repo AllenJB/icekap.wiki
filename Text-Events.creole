@@ -1,0 +1,103 @@
+== Text Events ==
+
+=== Introduction ===
+The current message handling in konversation / icekap is very haphazard with messages spread thoughout many classes. What I would like to do is create an template / event based message system similar to that which X-Chat uses (from a users point of view). The idea is to centralize all message management in one place.
+
+=== How will it work ===
+Instead of sending messages to the server / channel / whatever classes directly, messages to be displayed in the client will be passed to the new class (which will be referred to as !TextEventHandler), which will then choose where to send the message next.
+
+Additionally, individual classes will not decide the format of the displayed messages. Instead they will simply pass a series or parameters (see below), and the !TextEventHandler class will then create the displayed message from these parameters.
+
+=== Data Headers ===
+The following is a list of headers of the data passed to !TextEventHandler. Any of the below can be null (if all are null, then the event was related to the icecap server directly).
+
+ * MyPresence: The "local presence" which received the event.
+ * Network: The network which received the event (part of the local presence information).
+ * Channel: The channel which received the event.
+ * Event Type: The type of the event. This will probably be a set list of values. Example values: Message, Channel Init, Presence Deinit, Network Init, etc. (many of the event types will be directly derived from the event names icecap uses).
+ * Other Parameters: Any other parameters related to the data.
+
+=== Provisional Event List ===
+ * TODO: Some of these events are duplicates (for example, many icecap events are duplicated as IRC events) - we need to filter these down and only use one or the other (probably the icecap events and ignore the equivalent IRC events)
+|**Event Name**| **Sub Event Name** | **MyPresence**|**Network**|**Channel**|**Other Parameters**|
+| PreAuth | ''Null'' | ''Null'' | ''Null'' | ''Null'' |  |
+
+==== Network ====
+|**Event Type**| **Sub Type** |**Parameters**|
+| Network | Init       | Network, Protocol |
+| Network | Deinit     | Network |
+| Network | ListBegin |  |
+| Network | List       | Network, Protocol |
+| Network | ListEnd   |  |
+
+==== Local Presence ====
+|**Event Type**| **Sub Type** | **Parameters**|
+| !LocalPresence | Init   | MyPresence, Network |
+| !LocalPresence | Deinit | MyPresence, Network |
+
+==== Presence ====
+|**Event Type**| **Sub Type** |**Parameters**|
+| Presence | Changed        | MyPresence, Network, Presence, Address |
+| Presence | StatusChanged | MyPresence, Network, Presence, IdleStarted |
+| Presence | Init           | MyPresence, Network, Presence |
+| Presence | ListBegin     |  |
+| Presence | List           | MyPresence, Network, AutoConnect, Connected, Presence |
+
+==== Channel ====
+|**Event Type**| **Sub Type** | **MyPresence**|**Network**|**Channel**|**Other Parameters**|
+| Channel |  Init   |  |  |  |  |
+| Channel |  Deinit |  |  |  |  |
+| Channel |  Part   |  |  |  |  |
+| Channel | PresenceAdded    |  |  |  | Init, Presence |
+| Channel | PresenceRemoved  |  |  |  | Presence, Own |
+| Channel | ConnectionInit   |  |  |  |  |
+| Channel | ConnectionDeinit |  |  |  | Reason |
+| Channel | ListBegin | ''Null'' | ''Null'' | ''Null'' |  |
+| Channel |  List      |  |  |  | Joined |
+| Channel | ListEnd   | ''Null'' | ''Null'' | ''Null'' |  |
+| Channel |  Changed   |  |  |  | Init, IRCMode, !InitialPresencesAdded |
+| Channel |  Join      |  |  |  | Init |
+
+==== Gateway ====
+|**Event Type**| **Sub Type** | **MyPresence**|**Network**|**Other Parameters**|
+| Gateway |  Init         | ''Null'' |  | Host |
+| Gateway |  Deinit       | ''Null'' |  | Host |
+| Gateway | ListBegin    | ''Null'' | ''Null'' |  |
+| Gateway |  List         | ''Null'' |  | Host
+| Gaetway | ListEnd      | ''Null'' | ''Null'' |  |
+| Gateway |  Connecting   |  |  | IP, Port |
+| Gateway |  Connected    |  |  | In_Charsets |
+| Gateway | LoggedIn     |  |  |  |
+| Gateway |  MOTD         |  |  | Data |
+| Gateway |  MOTDEnd      |  |  |  |
+| Gateway |  Disconnected |  |  |  |
+
+==== IRC ====
+TODO: Are the numbered events specified somewhere (in an RFC)?
+|**Event Type**| **Sub Type** | **MyPresence**|**Network**|**Other Parameters**| **Notes** |
+| IRCEvent  | Ping     |  |  | Data | |
+| IRCEvent  | Nick     |  |  | Nick, Address, Data | |
+| IRCEvent  | Part     |  |  | Address, Data | |
+| IRCEvent  | PrivMsg |  |  | Nick, Address, Data | |
+| IRCEvent  | Join     |  |  | Nick, Address, Data | |
+| IRCEvent  | Mode     |  |  | Nick, Data | |
+| IRCEvent  | Notice   |  |  | Data | |
+| IRCCTCP   | //Null// |  |  | Name, IRCTarget | |
+| IRCEvent  | 001      |  |  | Target, Nick, Data | "Welcome to..." line |
+| IRCEvent  | 002      |  |  | Target, Nick, Data | "Your host is" line |
+| IRCEvent  | 003      |  |  | Target, Nick, Data | Server creation data |
+| IRCEvent  | 004      |  |  | Target, Nick, Data | Server version line |
+| IRCEvent  | 005      |  |  | Target, Nick, Data | Server capabilities (2) |
+| IRCEvent  | 250      |  |  | Target, Nick, Data | (Connection stats) |
+| IRCEvent  | 251      |  |  | Target, Nick, Data | (User / Server counts) |
+| IRCEvent  | 252      |  |  | Target, Nick, Data | (Flagged staff members) |
+| IRCEvent  | 254      |  |  | Target, Nick, Data | (Channels formed) |
+| IRCEvent  | 255      |  |  | Target, Nick, Data | (Client / Server counts) |
+| IRCEvent  | 265      |  |  | Target, Nick, Data | (Local user stats) |
+| IRCEvent  | 266      |  |  | Target, Nick, Data | (Global user stats) |
+| IRCEvent  | 353      |  |  | Target, Nick, Data | (Unknown - possibly /NAMES list) |
+| IRCEvent  | 366      |  |  | Target, Nick, Data | End of /NAMES list |
+| IRCEvent  | 372      |  |  | Target, Nick, Data | GatewayMOTD, (MOTD) |
+| IRCEvent  | 375      |  |  | Target, Nick, Data | GatewatMOTD, (MOTD begin) |
+| IRCEvent  | 376      |  |  | Target, Nick, Data | GatewatMOTDEnd, (End of /MOTD) |
+| IRCEvent  | 477      |  |  | Target, Nick, Data | Freenode specific? (Freenode-info messages) |
