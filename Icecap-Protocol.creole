@@ -1,0 +1,36 @@
+= The Icecap Protocol =
+
+This page is basically a re-written version of that found at http://icecap.irssi2.org/IcecapProtocol/Reference - purely because I find that version horribly unstructured and hard to read.
+
+**Note:** This copy does not include events.
+
+== Basics ==
+ * Protocol is line base
+ * Parameters are separated by ';' character. 
+   * If ';' is wanted to be used, it must be escaped as "\." string. 
+ * '\' must be escaped as "\". 
+ * "\r" and "\n" can also be used for CR and LF characters. 
+ * NUL character isn't allowed anywhere. 
+
+Note that the ';' separator really is escaped as "\." and not "\;". This way it's easier to split the parameters because ';' is always guaranteed to be a separator. Also some special clients which don't really care about escaping can ignore it when they're looking for some specific parameters.
+
+**Assumption**: The behaviour of multiple parameters with the same key is undefined in the specification, as far as can be found. Both Icekap and Polykephal assume that the last value overwrites any earlier values.
+
+== Commands ==
+ * [[Network|Icecap-Commands-Network]]
+ * [[Gateway|Icecap-Commands-Gateway]]
+ * [[MyPresence|Icecap-Commands-MyPresence]]
+ * [[Channel|Icecap-Commands-Channel]]
+ * [[Presence|Icecap-Commands-Presence]]
+ * [[Other|Icecap-Commands-Other]]
+
+== Events ==
+ * [[Network|Icecap-Events-Network]]
+ * [[Gateway|Icecap-Events-Gateway]]
+ * [[Presence|Icecap-Events-Presence]]
+ * [[Channel Presence|Icecap-Events-Channel-Presence]]
+ * [[Other|Icecap-Events-Other]]
+
+== Replies ==
+ * [[Errors|Icecap-Replies-Errors]]
+ 
