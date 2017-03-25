@@ -1,0 +1,7 @@
+= Presence Commands =
+
+== presence status ==
+Equivalent of /whois
+{{{
+ps;presence status;mypresence=foo;network=bar;presence=AllenJB
+}}}
