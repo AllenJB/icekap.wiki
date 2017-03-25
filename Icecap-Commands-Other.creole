@@ -1,0 +1,89 @@
+= Icecap Protocol: Other Commands =
+
+== Messages ==
+Send a Message.
+{{{
+1;msg;network=ircnet;mypresence=mynick;channel=#channel;msg=hello world
+1;msg;network=ircnet;mypresence=mynick;presence=othernick;msg=hello othernick, how do you do?
+}}}
+
+Use presence= or channel=, depending on if you want to send a private message, or a channel message.
+Messages, as they contain user input passed directly to Icecap, should have all ; characters escaped to \.
+
+The reply may contain "msg" parameter if some characters got transliterated because they weren't in destination character set. For example:
+{{{
+1;msg;network=ircnet;mypresence=mynick;channel=#channel;msg=50€
+1;+;id=123;msg=50EUR
+}}}
+
+== Event Get ==
+Request old events from Icecap's event cache.
+{{{
+x;event get;limit=100;filter=&(channel=#icecap)(event=msg)(time>5)
+}}}
+Requests last 100 events for #icecap channel, made after unixtime 1 ;-) The filter is similar to LDAP, ie. you can do &(cond1)(cond2)(cond3) etc. to have require all 3 conditions to match. Similarly you can do |(cond1)(cond2) to require either cond1 or cond2 to match. These can be combined like &(cond1)(|(cond2a)(cond2b)). You have to specify a start time, or this will fail. 
+
+You can also specify start/end ID ranges where to look for the events, but this probably will change at least some because of ID namespaces to support multiple servers (see events section above).
+
+== File Send ==
+First send information about file name and size: 
+{{{
+ C: 1;file send;resume;name=foo.txt;size=1234567
+ S: 1;+;handle=0;start=0;end=65536
+}}}
+
+Server requested you to send next 65536 bytes. Do it: 
+{{{
+ C: +65536;2;file send;handle=0
+ C: <send 65536 bytes here>
+ S: 2;+;handle=0;start=65536;end=65536
+}}}
+
+Continue this, until server replies with: 
+{{{
+ S: n;+;closed
+}}}
+
+The file transfer is complete now. 
+
+To actually support resuming existing files, you have to handle checksum parameter. Currently the checksum is calculated using SHA1. If the checksum doesn't match in given range, send it like above. If it does match, just don't send the bytes: 
+{{{
+ S: 1;+;handle=0;start=0;end=65536;checksum=sha1:123456..
+ C: 1;file send;handle=0
+}}}
+
+== Config Get ==
+Get the config for the specified key.
+{{{
+1;config get;option1
+}}}
+
+You can also use wildcards:
+{{{
+1;config get;*
+}}}
+Would get all the config values Icecap has.
+
+**Optional Attributes**
+ * //TODO - I remember some crazy Profile and some other attribute you could use, but never figured out what they were for...//
+
+== Config Set ==
+Set some config values.
+{{{
+1;config set;option1=a;option2=b
+}}}
+
+**Optional Attributes**
+ * //TODO - I remember some crazy Profile and some other attribute you could use, but never figured out what they were for...//
+
+== Quit ==
+Tell Icecap the client is quitting.
+{{{
+1;quit
+}}}
+
+== Shutdown ==
+Tell Icecap to disconnect from all its connected networks and shut down.
+{{{
+1;shutdown
+}}}
