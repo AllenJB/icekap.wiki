@@ -1,0 +1,45 @@
+= Icecap Protocol: MyPresence =
+
+== MyPresence Add ==
+Define mypresence for a network. The network/mypresence combo makes a unique identifier for events and commands relating to that connection.
+{{{
+1;presence add;network=ircnet;mypresence=mynick
+}}}
+
+**Optional Paramters**
+ * autoconnect - whether to autoconnect, this defaults to on.
+
+== MyPresence List ==
+Lists all defined presences.
+{{{
+1;presence list
+}}}
+
+== MyPresence Connect ==
+Connect to a presence.
+{{{
+1;presence connect;network=ircnet;mypresence=mynick
+}}}
+
+== MyPresence Disconnect ==
+Disconnect a connected presence.
+{{{
+1;presence disconnect;network=ircnet;mypresence=mynick
+}}}
+
+== MyPresence Remove ==
+Remove a presence.
+{{{
+1;presence remove;network=ircnet;mypresence=mynick
+}}}
+
+== MyPresence Set ==
+Set various attributes for a presence.
+{{{
+1;presence set;network=ircnet;mypresence=mynick<attributes>
+}}}
+
+**Attributes**
+ * autoconnect
+
+If you wish to set an attribute that has no value, like autoconnect, simply pass ;autoconnect as an attribute. To unset an attribute like this simply use ;autoconnect=
