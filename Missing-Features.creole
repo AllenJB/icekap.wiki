@@ -1,0 +1,14 @@
+= Icecap Missing Features =
+
+The following features are missing (probably not implemented yet) from the icecap protocol / server.
+
+ * Ban support
+ * Channel mode support
+ * Away support
+ * "That channel doesn't exist" errors don't get processed by icecap
+ * Method to retrieve list of supported protocols
+ * Ability to name clients
+   * //Suggest//: At PreAuth stage, clients can optionally pass a "name" parameter
+   * Ability to list "known" clients
+   * Ability to list connected clients
+ * Client-specific config settings (like config get/set, but only for that client (by name))
